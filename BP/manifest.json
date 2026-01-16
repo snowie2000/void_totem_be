@@ -1,0 +1,26 @@
+{
+    "format_version": 2,
+    "header": {
+        "name": "Void Totem BP",
+        "description": "Saves you from the void!",
+        "uuid": "6f6f3661-d779-4672-9b24-8b0933742460",
+        "version": [1, 0, 0],
+        "min_engine_version": [1, 21, 130]
+    },
+    "modules": [
+        {
+            "description": "Scripting Module",
+            "type": "script",
+            "language": "javascript",
+            "uuid": "8be70588-752c-4740-97c7-05c742308670",
+            "version": [1, 0, 0],
+            "entry": "scripts/main.js"
+        }
+    ],
+    "dependencies": [
+        {
+            "module_name": "@minecraft/server",
+            "version": "2.4.0"
+        }
+    ]
+}

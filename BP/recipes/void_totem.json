@@ -1,0 +1,26 @@
+{
+    "format_version": "1.21.10",
+    "minecraft:recipe_shapeless": {
+        "description": {
+            "identifier": "voidtotem:void_totem_recipe"
+        },
+        "tags": ["crafting_table"],
+        "unlock": [
+            {
+                "item": "minecraft:totem_of_undying"
+            },
+            {
+                "item": "minecraft:diamond"
+            }
+        ],
+        "ingredients": [
+            {
+                "item": "minecraft:totem_of_undying"
+            },
+            {
+                "item": "minecraft:diamond"
+            }
+        ],
+        "result": "voidtotem:void_totem"
+    }
+}
