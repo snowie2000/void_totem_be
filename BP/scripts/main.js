@@ -107,15 +107,10 @@ system.runInterval(() => {
   const allPlayers = world.getAllPlayers();
   for (const player of allPlayers) {
     try {
-      // ignore invincible modes
-      if (
-        [GameMode.Spectator, GameMode.Creative].includes(player.getGameMode())
-      )
-        continue;
       // check if the player is in the void
       const loc = player.location;
       const dim = player.dimension;
-      if (isVoid(dim, loc)) {
+      if (![GameMode.Spectator, GameMode.Creative].includes(player.getGameMode()) && isVoid(dim, loc)) {
         checkAndStartRecovery(player);
         continue;
       }
@@ -201,7 +196,7 @@ function checkAndStartRecovery(player) {
       amplifier: 255,
       showParticles: false,
     });
-    player.addEffect("slowness", 100, { amplifier: 255, showParticles: false });
+    player.addEffect("slow_falling", 100, { amplifier: 255, showParticles: false });
 
     // 3. Initial Teleport
     const safeData = playerSafeData.get(player.id);
@@ -237,6 +232,7 @@ function checkAndStartRecovery(player) {
 
 /**
  * Poll for chunk load and finalize teleportation
+ * @param {Player} player
  */
 function pollRecovery(player, originalTarget) {
   try {
@@ -253,17 +249,17 @@ function pollRecovery(player, originalTarget) {
       if (finalPos) {
         player.teleport(finalPos);
         player.removeEffect("resistance");
-        player.removeEffect("slowness");
+        player.removeEffect("slow_falling");
         player.addEffect("regeneration", 400, { amplifier: 1 });
         player.addEffect("fire_resistance", 800);
       } else {
-        // Fail-safe: Levitation
+        // Fail-safe: Slow Falling
         player.teleport({ x: originalTarget.x, y: 100, z: originalTarget.z });
         player.removeEffect("resistance");
-        player.removeEffect("slowness");
-        player.addEffect("levitation", 600, { amplifier: 1 }); // 30 seconds
+        // player.removeEffect("slow_falling");
+        player.addEffect("slow_falling", 600, { amplifier: 255, showParticles: false }); // 30 seconds
         player.sendMessage(
-          "§cNo safe ground found! Maintaining levitation for 30s."
+          "§cNo safe ground found! Maintaining slow falling for 30s."
         );
       }
     }
