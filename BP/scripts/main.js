@@ -88,23 +88,39 @@ function findBestSafeSpot(dimension, startPos, radius = 5) {
 }
 
 /**
+ *
+ * @param {import("@minecraft/server").Dimension} dim
+ * @param {import("@minecraft/server").Vector3} loc
+ */
+function isVoid(dim, loc) {
+  // console.warn(`Checking void for dim: ${dim.id}, y: ${loc.y}`);
+  if (dim.id.includes("overworld") && loc.y < -64) return true;
+  if (dim.id.includes("nether") && loc.y < 0) return true;
+  if (dim.id.includes("the_end") && loc.y < 0) return true;
+  return false;
+}
+
+/**
  * Staggered safe spot tracking (1Hz per player)
  */
 system.runInterval(() => {
   const allPlayers = world.getAllPlayers();
   for (const player of allPlayers) {
     try {
+      // ignore invincible modes
+      if (
+        [GameMode.Spectator, GameMode.Creative].includes(player.getGameMode())
+      )
+        continue;
+      // check if the player is in the void
+      const loc = player.location;
+      const dim = player.dimension;
+      if (isVoid(dim, loc)) {
+        checkAndStartRecovery(player);
+        continue;
+      }
       // Only track if on ground and not currently being recovered
       if (player.isOnGround && !activeRecoveries.has(player.id)) {
-        if (
-          [GameMode.Spectator, GameMode.Creative].includes(player.getGameMode())
-        )
-          continue;
-        const loc = player.location;
-        if (loc.y < -64) {
-          checkAndStartRecovery(player);
-          continue;
-        }
         const blockBelow = player.dimension.getBlock({
           x: loc.x,
           y: loc.y - 0.1,
@@ -120,7 +136,7 @@ system.runInterval(() => {
       }
     } catch {}
   }
-}, 10); // 20 ticks = 1 second
+}, 8); // 8 ticks = 0.4 second
 
 /**
  * Event-based void detection
@@ -210,10 +226,12 @@ function checkAndStartRecovery(player) {
     activeRecoveries.set(player.id, recoveryTask);
 
     // 5. Visuals & Sound
-    player.dimension.playSound("random.totem", targetPos);
-    player.dimension.spawnParticle("minecraft:totem_particle", targetPos);
-    player.runCommand("camerashake add @s 0.15 0.8");
     player.onScreenDisplay.setTitle("§6Void Totem's Blessing!");
+    system.runTimeout(() => {
+      player.playSound("random.totem", { volume: 1.0, pitch: 1.0 });
+      player.dimension.spawnParticle("minecraft:totem_particle", targetPos);
+      player.runCommand("camerashake add @s 0.15 0.8");
+    }, 2);
   }
 }
 
